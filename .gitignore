@@ -1,0 +1,44 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local configuration and secrets
+# Contains a personal birth date; never commit this
+birth_date.json
+
+# Scratch or prompt files
+*.prompt.md
+untitled*
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Test and coverage outputs
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+pip-wheel-metadata/
+
+# Tooling caches
+.mypy_cache/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*~
+
+# Logs
+*.log
+.python-version
