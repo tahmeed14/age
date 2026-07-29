@@ -1,3 +1,10 @@
+"""
+A small terminal age display that reads a birth date from birth_date.json.
+
+If the config file is missing, the app prompts the user for a birth date
+and then displays the age in a fixed-width ASCII box.
+"""
+
 import json
 import sys
 import time
@@ -6,9 +13,39 @@ from pathlib import Path
 
 
 DEFAULT_CONFIG_PATH = Path(__file__).with_name("birth_date.json")
+BOX_INNER_WIDTH = 28
+
+
+def parse_birth_date(text: str) -> date:
+    """Parse a birth date string in YYYY-MM-DD format."""
+    normalized = text.strip()
+    if not normalized:
+        raise ValueError("Birth date cannot be empty.")
+
+    try:
+        return datetime.strptime(normalized, "%Y-%m-%d").date()
+    except ValueError as exc:
+        raise ValueError("Birth date must be in YYYY-MM-DD format.") from exc
+
+
+def prompt_birth_date() -> date:
+    """Prompt the user for a birth date when the config file is missing."""
+    print("birth_date.json not found.")
+    while True:
+        try:
+            raw_value = input("Enter birth date (YYYY-MM-DD): ")
+        except EOFError:
+            print()
+            raise SystemExit(1)
+
+        try:
+            return parse_birth_date(raw_value)
+        except ValueError as exc:
+            print(exc)
 
 
 def load_birth_date(config_path: Path | None = None) -> date:
+    """Load the birth date from a JSON config file."""
     path = config_path or DEFAULT_CONFIG_PATH
     if not path.exists():
         raise FileNotFoundError(f"Birth date config not found: {path}")
@@ -20,13 +57,11 @@ def load_birth_date(config_path: Path | None = None) -> date:
     if not isinstance(birth_date_value, str):
         raise ValueError("The JSON file must contain a 'birth_date' string.")
 
-    try:
-        return datetime.strptime(birth_date_value, "%Y-%m-%d").date()
-    except ValueError as exc:
-        raise ValueError("Birth date must be in YYYY-MM-DD format.") from exc
+    return parse_birth_date(birth_date_value)
 
 
 def add_months(start_date: date, months_to_add: int) -> date:
+    """Add a number of months to a date, adjusting for month length."""
     year = start_date.year + (start_date.month - 1 + months_to_add) // 12
     month = (start_date.month - 1 + months_to_add) % 12 + 1
     day = min(start_date.day, 28)
@@ -38,10 +73,13 @@ def add_months(start_date: date, months_to_add: int) -> date:
 
 
 def calculate_age_components(birth_date: date, now: datetime | None = None) -> dict[str, int]:
+    """Calculate age components from the birth date to the current time."""
     current_time = now or datetime.now()
     current_date = current_time.date()
 
-    total_months = (current_date.year - birth_date.year) * 12 + (current_date.month - birth_date.month)
+    total_months = (current_date.year - birth_date.year) * 12 + (
+        current_date.month - birth_date.month
+    )
     if current_date.day < birth_date.day:
         total_months -= 1
 
@@ -49,38 +87,34 @@ def calculate_age_components(birth_date: date, now: datetime | None = None) -> d
     reference_date = add_months(birth_date, total_months)
     days = (current_date - reference_date).days
 
-    hours = current_time.hour
-    minutes = current_time.minute
-    seconds = current_time.second
-
     return {
         "years": max(years, 0),
         "months": max(months, 0),
         "days": max(days, 0),
-        "hours": hours,
-        "minutes": minutes,
-        "seconds": seconds,
-        "milliseconds": current_time.microsecond // 1000,
+        "hours": current_time.hour,
+        "minutes": current_time.minute,
+        "seconds": current_time.second,
     }
 
 
 def render_age(components: dict[str, int]) -> list[str]:
+    """Render the age components into a fixed-width terminal box."""
     return [
-        "┌──────────────────────────────┐",
-        "│  Live Age Display            │",
-        "├──────────────────────────────┤",
-        f"│ Years:      {components['years']:>4} │",
-        f"│ Months:     {components['months']:>4} │",
-        f"│ Days:       {components['days']:>4} │",
-        f"│ Hours:      {components['hours']:02d}        │",
-        f"│ Minutes:    {components['minutes']:02d}        │",
-        f"│ Seconds:    {components['seconds']:02d}        │",
-        f"│ Milliseconds: {components['milliseconds']:03d} │",
-        "└──────────────────────────────┘",
+        "┌" + "─" * BOX_INNER_WIDTH + "┐",
+        f"│{'Live Age Display':^{BOX_INNER_WIDTH}}│",
+        "├" + "─" * BOX_INNER_WIDTH + "┤",
+        f"│ {'Years:':<12}{components['years']:>12} │",
+        f"│ {'Months:':<12}{components['months']:>12} │",
+        f"│ {'Days:':<12}{components['days']:>12} │",
+        f"│ {'Hours:':<12}{components['hours']:>12} │",
+        f"│ {'Minutes:':<12}{components['minutes']:>12} │",
+        f"│ {'Seconds:':<12}{components['seconds']:>12} │",
+        "└" + "─" * BOX_INNER_WIDTH + "┘",
     ]
 
 
 def draw_frame(components: dict[str, int]) -> None:
+    """Clear the terminal and draw the live age display."""
     sys.stdout.write("\033[H")
     for line in render_age(components):
         sys.stdout.write("\033[2K")
@@ -89,19 +123,21 @@ def draw_frame(components: dict[str, int]) -> None:
 
 
 def main() -> None:
+    """Run the live age display until interrupted."""
     try:
         birth_date = load_birth_date()
-    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
+    except FileNotFoundError:
+        birth_date = prompt_birth_date()
+    except (ValueError, json.JSONDecodeError) as exc:
         print(f"Unable to load birth date: {exc}")
         sys.exit(1)
 
     sys.stdout.write("\033[?25l")
     try:
         while True:
-            now = datetime.now()
-            components = calculate_age_components(birth_date, now)
+            components = calculate_age_components(birth_date)
             draw_frame(components)
-            time.sleep(0.5)
+            time.sleep(1)
     except KeyboardInterrupt:
         sys.stdout.write("\033[?25h")
         sys.stdout.write("\nStopped.\n")
