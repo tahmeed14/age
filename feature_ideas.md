@@ -8,3 +8,4 @@
 - Use ANSI color or bold text to make the box cleaner and easier to read.
 - Add a “milestones” mode to highlight ages like 18 years, 21 years, 10,000 days, etc.
 - Add a simple logging or history export option so you can save a timestamped snapshot or CSV row.
+- better UI or visual
