@@ -94,7 +94,59 @@ def calculate_age_components(birth_date: date, now: datetime | None = None) -> d
         "hours": current_time.hour,
         "minutes": current_time.minute,
         "seconds": current_time.second,
+        "milliseconds": current_time.microsecond // 1000,
     }
+
+
+def get_next_birthday(birth_date: date, now: datetime | None = None) -> date:
+    """Return the date of the next birthday after the given datetime."""
+    current_time = now or datetime.now()
+    current_year = current_time.year
+
+    try:
+        next_birthday = birth_date.replace(year=current_year)
+    except ValueError:
+        next_birthday = date(current_year, 3, 1)
+
+    if next_birthday <= current_time.date():
+        try:
+            next_birthday = birth_date.replace(year=current_year + 1)
+        except ValueError:
+            next_birthday = date(current_year + 1, 3, 1)
+
+    return next_birthday
+
+
+def calculate_next_birthday_components(next_birthday: date, now: datetime | None = None) -> dict[str, int]:
+    """Calculate the countdown to the next birthday in days, hours, and minutes."""
+    current_time = now or datetime.now()
+    next_birthday_time = datetime(
+        year=next_birthday.year,
+        month=next_birthday.month,
+        day=next_birthday.day,
+    )
+
+    delta = next_birthday_time - current_time
+    if delta.total_seconds() < 0:
+        delta = timedelta(0)
+
+    days = delta.days
+    hours = delta.seconds // 3600
+    minutes = (delta.seconds % 3600) // 60
+
+    return {
+        "days": days,
+        "hours": hours,
+        "minutes": minutes,
+    }
+
+
+def render_next_birthday(remaining: dict[str, int]) -> str:
+    """Render the next birthday countdown as a footnote line."""
+    return (
+        f"Next Birthday: {remaining['days']} Days, "
+        f"{remaining['hours']} Hours, {remaining['minutes']} Minutes"
+    )
 
 
 def render_age(components: dict[str, int]) -> list[str]:
@@ -103,22 +155,28 @@ def render_age(components: dict[str, int]) -> list[str]:
         "┌" + "─" * BOX_INNER_WIDTH + "┐",
         f"│{'Live Age Display':^{BOX_INNER_WIDTH}}│",
         "├" + "─" * BOX_INNER_WIDTH + "┤",
-        f"│ {'Years:':<12}{components['years']:>12} │",
-        f"│ {'Months:':<12}{components['months']:>12} │",
-        f"│ {'Days:':<12}{components['days']:>12} │",
-        f"│ {'Hours:':<12}{components['hours']:>12} │",
-        f"│ {'Minutes:':<12}{components['minutes']:>12} │",
-        f"│ {'Seconds:':<12}{components['seconds']:>12} │",
+        f"│ {'Years:':<12}{components['years']:>12}   │",
+        f"│ {'Months:':<12}{components['months']:>12}   │",
+        f"│ {'Days:':<12}{components['days']:>12}   │",
+        f"│ {'Hours:':<12}{components['hours']:>12}   │",
+        f"│ {'Minutes:':<12}{components['minutes']:>12}   │",
+        f"│ {'Seconds:':<12}{components['seconds']:>12}   │",
         "└" + "─" * BOX_INNER_WIDTH + "┘",
     ]
 
 
-def draw_frame(components: dict[str, int]) -> None:
-    """Clear the terminal and draw the live age display."""
+def draw_frame(components: dict[str, int], birth_date: date) -> None:
+    """Clear the terminal and draw the live age display with next birthday info."""
+    next_birthday = get_next_birthday(birth_date)
+    remaining = calculate_next_birthday_components(next_birthday)
+    footnote = render_next_birthday(remaining)
+
     sys.stdout.write("\033[H")
     for line in render_age(components):
         sys.stdout.write("\033[2K")
         sys.stdout.write(line + "\n")
+    sys.stdout.write("\033[2K")
+    sys.stdout.write(footnote + "\n")
     sys.stdout.flush()
 
 
@@ -136,7 +194,7 @@ def main() -> None:
     try:
         while True:
             components = calculate_age_components(birth_date)
-            draw_frame(components)
+            draw_frame(components, birth_date)
             time.sleep(1)
     except KeyboardInterrupt:
         sys.stdout.write("\033[?25h")
