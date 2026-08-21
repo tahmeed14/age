@@ -44,3 +44,7 @@ Thumbs.db
 # Logs
 *.log
 .python-version
+
+study.md
+plan.md
+dev_req*.md
