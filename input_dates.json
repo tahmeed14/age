@@ -1,0 +1,22 @@
+{
+    "events": [
+        {
+            "name": "birth_date",
+            "date": "1995-09-19",
+            "time": "00:00",
+            "description": "Birthday"
+        },
+        {
+            "name": "cmsac_paper",
+            "date": "2026-09-04",
+            "time": "17:00",
+            "description": "CMSAC Paper Submission Deadline"
+        },
+        {
+            "name": "mit_abstract",
+            "date": "2026-10-01",
+            "time": "23:59",
+            "description": "MIT Abstract Submission Deadline"
+        }
+    ]
+}

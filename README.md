@@ -13,7 +13,7 @@ The application reads your birth date from a local `birth_date.json` file and up
 - Includes clear docstrings for all major functions
 
 ## Getting Started
-
+ 
 ### Requirements
 
 - Python 3.8+
@@ -29,15 +29,28 @@ cd age
 
 ### Configuration
 
-Create a `birth_date.json` file in the project root with the following structure:
+Create an `input_dates.json` file in the project root with the following structure:
 
 ```json
 {
-  "birth_date": "YYYY-MM-DD"
+  "events": [
+    {
+      "name": "birth_date",
+      "date": "1995-09-19",
+      "time": "00:00",
+      "description": "Birthday"
+    },
+    {
+      "name": "cmsac_paper",
+      "date": "2026-09-04",
+      "time": "17:00",
+      "description": "CMSAC Paper Submission Deadline"
+    }
+  ]
 }
 ```
 
-If the file is not present, the app will prompt you to enter your birth date interactively.
+The app also still accepts the older key-based format for compatibility, but the `events` array is the clearer and preferred layout.
 
 ## Usage
 
