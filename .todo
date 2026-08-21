@@ -1,0 +1,27 @@
+# Countdown dashboard work log
+
+## Done (2026-08-21)
+
+- [x] Created the React + Vite frontend.
+- [x] Added a live age display and reusable countdown cards.
+- [x] Sorted deadlines and handled expired events.
+- [x] Added loading, error, and empty states.
+- [x] Created the Express API and JSON data source.
+- [x] Added development proxy and production static serving.
+- [x] Added time calculation tests.
+- [x] Added responsive, accessible styling.
+- [x] Documented the architecture and development process.
+- [x] Preserved the existing Python app.
+
+## Stopped here
+
+Node.js and npm are not installed in this workspace. Source and JSON were checked statically, but the JavaScript app could not be executed or inspected in a browser within the 10-minute cap.
+
+## Do next
+
+- [ ] Install Node.js 20.19+ (or 22.12+) and npm.
+- [ ] Run `npm install` to generate `package-lock.json`.
+- [ ] Run `npm test` and `npm run build`.
+- [ ] Run `npm run dev`; inspect `http://localhost:5173` on desktop and mobile.
+- [ ] Replace sample data in `server/data/events.json` if desired.
+- [ ] Optional: add event forms/persistence, filters, dark mode, and deployment.

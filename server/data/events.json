@@ -1,0 +1,26 @@
+{
+  "birthDate": "1995-09-19",
+  "events": [
+    {
+      "id": "cmsac-paper",
+      "title": "CMSAC Paper Submission",
+      "description": "Final paper submission deadline",
+      "date": "2026-09-04T17:00:00-04:00",
+      "category": "work"
+    },
+    {
+      "id": "mit-abstract",
+      "title": "MIT Abstract Submission",
+      "description": "Abstract submission deadline",
+      "date": "2026-10-01T23:59:00-04:00",
+      "category": "study"
+    },
+    {
+      "id": "new-year",
+      "title": "New Year 2027",
+      "description": "A fresh trip around the sun",
+      "date": "2027-01-01T00:00:00-05:00",
+      "category": "personal"
+    }
+  ]
+}

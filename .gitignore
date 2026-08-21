@@ -26,6 +26,8 @@ htmlcov/
 # Build / packaging
 build/
 dist/
+node_modules/
+.env
 *.egg-info/
 pip-wheel-metadata/
 
