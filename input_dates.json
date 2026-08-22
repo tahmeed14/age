@@ -17,6 +17,19 @@
             "date": "2026-10-01",
             "time": "23:59",
             "description": "MIT Abstract Submission Deadline"
+        },
+        {
+            "name": "hudl_first_draft",
+            "date": "2026-10-16",
+            "time": "23:59",
+            "description": "Hudl StatsBomb First Draft"
+        },
+        {
+            "name": "hudl_final_draft",
+            "date": "2026-11-06",
+            "time": "23:59",
+            "description": "Hudl StatsBomb Final Draft"
         }
+        
     ]
 }
